@@ -1,7 +1,9 @@
+
 package com.explore.exploreeasternindia.security;
 
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
+
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -19,9 +21,18 @@ public class JwtService {
             @Value("${app.jwt.secret}") String secret,
             @Value("${app.jwt.expiration}") long expiration
     ) {
-        if (secret == null || secret.getBytes(StandardCharsets.UTF_8).length < 32) {
+
+        if (secret == null || secret.isBlank()
+                || secret.getBytes(StandardCharsets.UTF_8).length < 32) {
+
             throw new IllegalArgumentException(
                     "JWT secret must contain at least 32 bytes"
+            );
+        }
+
+        if (expiration <= 0) {
+            throw new IllegalArgumentException(
+                    "JWT expiration must be greater than zero"
             );
         }
 
@@ -32,6 +43,7 @@ public class JwtService {
         this.expiration = expiration;
     }
 
+    // Generate JWT token
     public String generateToken(String username, String role) {
 
         Date now = new Date();
@@ -46,7 +58,9 @@ public class JwtService {
                 .compact();
     }
 
+    // Extract username from JWT
     public String extractUsername(String token) {
+
         return Jwts.parser()
                 .verifyWith(secretKey)
                 .build()
@@ -55,7 +69,9 @@ public class JwtService {
                 .getSubject();
     }
 
+    // Validate JWT token
     public boolean isTokenValid(String token) {
+
         try {
             Jwts.parser()
                     .verifyWith(secretKey)
@@ -63,6 +79,7 @@ public class JwtService {
                     .parseSignedClaims(token);
 
             return true;
+
         } catch (Exception exception) {
             return false;
         }

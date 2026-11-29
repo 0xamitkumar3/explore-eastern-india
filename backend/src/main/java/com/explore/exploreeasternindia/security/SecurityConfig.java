@@ -2,6 +2,7 @@
 package com.explore.exploreeasternindia.security;
 
 import com.explore.exploreeasternindia.admin.service.AdminDetailsService;
+
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -27,14 +28,17 @@ public class SecurityConfig {
 
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
 
-    public SecurityConfig(JwtAuthenticationFilter jwtAuthenticationFilter) {
+    public SecurityConfig(
+            JwtAuthenticationFilter jwtAuthenticationFilter
+    ) {
         this.jwtAuthenticationFilter = jwtAuthenticationFilter;
     }
 
     @Bean
     public AuthenticationProvider authenticationProvider(
             AdminDetailsService adminDetailsService,
-            PasswordEncoder passwordEncoder) {
+            PasswordEncoder passwordEncoder
+    ) {
 
         DaoAuthenticationProvider provider =
                 new DaoAuthenticationProvider(adminDetailsService);
@@ -46,8 +50,8 @@ public class SecurityConfig {
 
     @Bean
     public AuthenticationManager authenticationManager(
-            AuthenticationProvider authenticationProvider) {
-
+            AuthenticationProvider authenticationProvider
+    ) {
         return new ProviderManager(authenticationProvider);
     }
 
@@ -62,7 +66,14 @@ public class SecurityConfig {
         );
 
         configuration.setAllowedMethods(
-                List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")
+                List.of(
+                        "GET",
+                        "POST",
+                        "PUT",
+                        "PATCH",
+                        "DELETE",
+                        "OPTIONS"
+                )
         );
 
         configuration.setAllowedHeaders(
@@ -80,46 +91,107 @@ public class SecurityConfig {
     }
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http)
-            throws Exception {
+    public SecurityFilterChain securityFilterChain(
+            HttpSecurity http
+    ) throws Exception {
 
         http
-                .cors(cors -> cors.configurationSource(corsConfigurationSource()))
+                .cors(cors ->
+                        cors.configurationSource(corsConfigurationSource())
+                )
 
                 .csrf(csrf -> csrf.disable())
 
                 .authorizeHttpRequests(auth -> auth
 
-                        .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                        // Allow CORS preflight requests
+                        .requestMatchers(
+                                HttpMethod.OPTIONS,
+                                "/**"
+                        ).permitAll()
 
-                        .requestMatchers(HttpMethod.POST, "/api/admin/auth/login").permitAll()
-                        .requestMatchers("/api/admin/auth/**").hasRole("ADMIN")
-                        .requestMatchers("/api/admin/**").hasRole("ADMIN")
+                        // Public admin login
+                        .requestMatchers(
+                                HttpMethod.POST,
+                                "/api/admin/auth/login"
+                        ).permitAll()
 
-                        // Destination write operations require ADMIN
-                        .requestMatchers(HttpMethod.POST, "/api/destinations/**").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.PUT, "/api/destinations/**").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.PATCH, "/api/destinations/**").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.DELETE, "/api/destinations/**").hasRole("ADMIN")
+                        // Protect all other admin endpoints
+                        .requestMatchers(
+                                "/api/admin/**"
+                        ).hasRole("ADMIN")
 
-                        // Guide write operations require ADMIN
-                        .requestMatchers(HttpMethod.POST, "/api/guides/**").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.PUT, "/api/guides/**").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.PATCH, "/api/guides/**").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.DELETE, "/api/guides/**").hasRole("ADMIN")
+                        // Destination write operations
+                        .requestMatchers(
+                                HttpMethod.POST,
+                                "/api/destinations/**"
+                        ).hasRole("ADMIN")
 
-                        // Tourism Service write operations require ADMIN
-                        .requestMatchers(HttpMethod.POST, "/api/tourism-services/**").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.PUT, "/api/tourism-services/**").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.PATCH, "/api/tourism-services/**").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.DELETE, "/api/tourism-services/**").hasRole("ADMIN")
+                        .requestMatchers(
+                                HttpMethod.PUT,
+                                "/api/destinations/**"
+                        ).hasRole("ADMIN")
+
+                        .requestMatchers(
+                                HttpMethod.PATCH,
+                                "/api/destinations/**"
+                        ).hasRole("ADMIN")
+
+                        .requestMatchers(
+                                HttpMethod.DELETE,
+                                "/api/destinations/**"
+                        ).hasRole("ADMIN")
+
+                        // Guide write operations
+                        .requestMatchers(
+                                HttpMethod.POST,
+                                "/api/guides/**"
+                        ).hasRole("ADMIN")
+
+                        .requestMatchers(
+                                HttpMethod.PUT,
+                                "/api/guides/**"
+                        ).hasRole("ADMIN")
+
+                        .requestMatchers(
+                                HttpMethod.PATCH,
+                                "/api/guides/**"
+                        ).hasRole("ADMIN")
+
+                        .requestMatchers(
+                                HttpMethod.DELETE,
+                                "/api/guides/**"
+                        ).hasRole("ADMIN")
+
+                        // Tourism service write operations
+                        .requestMatchers(
+                                HttpMethod.POST,
+                                "/api/tourism-services/**"
+                        ).hasRole("ADMIN")
+
+                        .requestMatchers(
+                                HttpMethod.PUT,
+                                "/api/tourism-services/**"
+                        ).hasRole("ADMIN")
+
+                        .requestMatchers(
+                                HttpMethod.PATCH,
+                                "/api/tourism-services/**"
+                        ).hasRole("ADMIN")
+
+                        .requestMatchers(
+                                HttpMethod.DELETE,
+                                "/api/tourism-services/**"
+                        ).hasRole("ADMIN")
 
                         // Public read operations
                         .anyRequest().permitAll()
                 )
 
-                .sessionManagement(session -> session
-                        .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
+                .sessionManagement(session ->
+                        session.sessionCreationPolicy(
+                                SessionCreationPolicy.STATELESS
+                        )
                 )
 
                 .addFilterBefore(

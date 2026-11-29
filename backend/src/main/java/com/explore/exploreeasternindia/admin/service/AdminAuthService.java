@@ -1,9 +1,12 @@
+
 package com.explore.exploreeasternindia.admin.service;
 
 import com.explore.exploreeasternindia.admin.dto.AdminLoginRequest;
 import com.explore.exploreeasternindia.admin.dto.AdminLoginResponse;
 import com.explore.exploreeasternindia.security.JwtService;
+
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
@@ -25,6 +28,7 @@ public class AdminAuthService {
 
     public AdminLoginResponse login(AdminLoginRequest request) {
 
+        // Authenticate admin credentials
         Authentication authentication = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(
                         request.username(),
@@ -32,14 +36,20 @@ public class AdminAuthService {
                 )
         );
 
-        String username = authentication.getName();
-
-        String role = authentication.getAuthorities()
+        // Verify ADMIN authority explicitly
+        boolean isAdmin = authentication.getAuthorities()
                 .stream()
                 .map(GrantedAuthority::getAuthority)
-                .findFirst()
-                .orElse("ROLE_ADMIN");
+                .anyMatch("ROLE_ADMIN"::equals);
 
+        if (!isAdmin) {
+            throw new BadCredentialsException("Admin access required");
+        }
+
+        String username = authentication.getName();
+        String role = "ROLE_ADMIN";
+
+        // Generate JWT token
         String token = jwtService.generateToken(username, role);
 
         return new AdminLoginResponse(

@@ -1,3 +1,4 @@
+
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
 import Layout from "./components/layout/Layout";
@@ -10,6 +11,11 @@ import Guides from "./pages/Guides";
 import Login from "./pages/Login";
 import AdminDashboard from "./pages/AdminDashboard";
 
+import AdminDestinations from "./pages/admin/AdminDestinations";
+import AdminServices from "./pages/admin/AdminServices";
+import AdminGuides from "./pages/admin/AdminGuides";
+import AdminGallery from "./pages/admin/AdminGallery";
+
 import ProtectedRoute from "./routes/ProtectedRoute";
 
 function App() {
@@ -20,10 +26,12 @@ function App() {
         <Route element={<Layout />}>
           <Route path="/" element={<Home />} />
           <Route path="/destinations" element={<Destinations />} />
+
           <Route
             path="/destinations/:id"
             element={<DestinationDetails />}
           />
+
           <Route path="/services" element={<Services />} />
           <Route path="/guides" element={<Guides />} />
         </Route>
@@ -33,10 +41,27 @@ function App() {
 
         {/* Protected Admin Routes */}
         <Route element={<ProtectedRoute />}>
-          <Route
-            path="/admin/dashboard"
-            element={<AdminDashboard />}
-          />
+          <Route path="/admin/dashboard" element={<AdminDashboard />}>
+            <Route
+              path="destinations"
+              element={<AdminDestinations />}
+            />
+
+            <Route
+              path="services"
+              element={<AdminServices />}
+            />
+
+            <Route
+              path="guides"
+              element={<AdminGuides />}
+            />
+
+            <Route
+              path="gallery"
+              element={<AdminGallery />}
+            />
+          </Route>
         </Route>
 
         {/* 404 Page */}
