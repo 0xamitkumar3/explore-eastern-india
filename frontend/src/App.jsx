@@ -1,4 +1,3 @@
-
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
 import Layout from "./components/layout/Layout";
@@ -10,6 +9,8 @@ import Services from "./pages/Services";
 import Guides from "./pages/Guides";
 import Login from "./pages/Login";
 import AdminDashboard from "./pages/AdminDashboard";
+
+import ProtectedRoute from "./routes/ProtectedRoute";
 
 function App() {
   return (
@@ -27,9 +28,16 @@ function App() {
           <Route path="/guides" element={<Guides />} />
         </Route>
 
-        {/* Admin Pages - Without Public Navbar and Footer */}
-        <Route path="/login" element={<Login />} />
-        <Route path="/admin" element={<AdminDashboard />} />
+        {/* Admin Login */}
+        <Route path="/admin/login" element={<Login />} />
+
+        {/* Protected Admin Routes */}
+        <Route element={<ProtectedRoute />}>
+          <Route
+            path="/admin/dashboard"
+            element={<AdminDashboard />}
+          />
+        </Route>
 
         {/* 404 Page */}
         <Route

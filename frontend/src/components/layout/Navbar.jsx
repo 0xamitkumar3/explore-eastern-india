@@ -48,7 +48,7 @@ const Navbar = () => {
 
         {/* Desktop Login */}
         <Link
-          to="/login"
+          to="/admin/login"
           className="hidden rounded-full bg-emerald-700 px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-800 md:inline-block"
         >
           Login
@@ -111,7 +111,7 @@ const Navbar = () => {
             ))}
 
             <Link
-              to="/login"
+              to="/admin/login"
               onClick={() => setIsMenuOpen(false)}
               className="rounded-full bg-emerald-700 px-6 py-2.5 text-center text-sm font-semibold text-white transition hover:bg-emerald-800"
             >
