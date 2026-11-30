@@ -13,7 +13,6 @@ function DestinationDetails() {
   const [error, setError] = useState("");
   const [imageError, setImageError] = useState(false);
 
-  // Fetch destination details
   const fetchDestination = async () => {
     setLoading(true);
     setError("");
@@ -24,9 +23,7 @@ function DestinationDetails() {
       setDestination(data);
     } catch (err) {
       console.error("Error fetching destination:", err);
-      setError(
-        "Unable to load destination details. Please try again."
-      );
+      setError("Unable to load destination details. Please try again.");
       setDestination(null);
     } finally {
       setLoading(false);
@@ -40,12 +37,14 @@ function DestinationDetails() {
   // Loading State
   if (loading) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-gray-50">
+      <main className="flex min-h-[70vh] items-center justify-center bg-gray-50 px-6">
         <div className="text-center">
-          <div className="mx-auto h-12 w-12 animate-spin rounded-full border-4 border-emerald-200 border-t-emerald-700" />
-
-          <p className="mt-4 font-semibold text-emerald-800">
+          <div className="mx-auto h-14 w-14 animate-spin rounded-full border-4 border-emerald-100 border-t-emerald-700" />
+          <p className="mt-5 font-semibold text-emerald-900">
             Loading destination details...
+          </p>
+          <p className="mt-2 text-sm text-gray-500">
+            Please wait while we prepare your journey.
           </p>
         </div>
       </main>
@@ -55,29 +54,31 @@ function DestinationDetails() {
   // Error State
   if (error) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-gray-50 px-6">
-        <div className="max-w-md text-center">
-          <p className="text-xl font-bold text-red-600">
-            Something went wrong!
-          </p>
+      <main className="flex min-h-[70vh] items-center justify-center bg-gray-50 px-6">
+        <div className="w-full max-w-md rounded-2xl border border-gray-100 bg-white p-8 text-center shadow-sm">
+          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-red-50 text-3xl">
+            ⚠️
+          </div>
 
-          <p className="mt-3 text-gray-600">
-            {error}
-          </p>
+          <h2 className="mt-5 text-2xl font-extrabold text-gray-900">
+            Something went wrong!
+          </h2>
+
+          <p className="mt-3 leading-7 text-gray-600">{error}</p>
 
           <button
             onClick={fetchDestination}
-            className="mt-6 rounded-lg bg-emerald-700 px-6 py-3 font-semibold text-white transition hover:bg-emerald-800"
+            className="mt-6 rounded-xl bg-emerald-700 px-7 py-3 font-bold text-white transition hover:bg-emerald-800 focus:outline-none focus:ring-2 focus:ring-emerald-600 focus:ring-offset-2"
           >
             Try Again
           </button>
 
-          <div className="mt-4">
+          <div className="mt-5">
             <Link
               to="/destinations"
-              className="font-semibold text-emerald-700 hover:text-orange-500"
+              className="font-semibold text-emerald-700 transition hover:text-orange-500"
             >
-              Back to Destinations
+              ← Back to Destinations
             </Link>
           </div>
         </div>
@@ -85,22 +86,25 @@ function DestinationDetails() {
     );
   }
 
-  // Destination Not Found
+  // Not Found State
   if (!destination) {
     return (
-      <main className="flex min-h-screen items-center justify-center bg-gray-50">
-        <div className="text-center">
-          <h2 className="text-2xl font-bold text-gray-800">
+      <main className="flex min-h-[70vh] items-center justify-center bg-gray-50 px-6">
+        <div className="max-w-md text-center">
+          <div className="text-7xl">🏛️</div>
+
+          <h2 className="mt-5 text-2xl font-extrabold text-gray-900">
             Destination Not Found
           </h2>
 
-          <p className="mt-3 text-gray-500">
-            The destination you are looking for does not exist.
+          <p className="mt-3 leading-7 text-gray-500">
+            The destination you are looking for does not exist or may have
+            been removed.
           </p>
 
           <Link
             to="/destinations"
-            className="mt-6 inline-block rounded-lg bg-emerald-700 px-6 py-3 font-semibold text-white hover:bg-emerald-800"
+            className="mt-7 inline-block rounded-xl bg-emerald-700 px-7 py-3 font-bold text-white transition hover:bg-emerald-800"
           >
             Explore Destinations
           </Link>
@@ -109,14 +113,16 @@ function DestinationDetails() {
     );
   }
 
-  // Database image URL
+  // Image URL: supports both absolute URLs and backend paths
   const image = destination.imageUrl
-    ? `http://localhost:8080${destination.imageUrl}`
+    ? destination.imageUrl.startsWith("http")
+      ? destination.imageUrl
+      : `http://localhost:8080${destination.imageUrl}`
     : null;
 
   // Entry Fee
   const entryFee =
-    destination.entryFeeVerified
+    destination.entryFeeVerified && destination.entryFee != null
       ? `₹${Number(destination.entryFee).toFixed(2)}`
       : destination.entryFee != null
         ? `₹${Number(destination.entryFee).toFixed(2)} (Unverified)`
@@ -132,168 +138,238 @@ function DestinationDetails() {
   return (
     <main className="min-h-screen bg-gray-50">
 
-      {/* Hero Image */}
-      <section className="relative h-[350px] overflow-hidden bg-gradient-to-br from-emerald-950 to-teal-800 md:h-[480px]">
+      {/* Hero Section */}
+      <section className="relative min-h-[420px] overflow-hidden bg-gradient-to-br from-emerald-950 via-emerald-900 to-teal-800 md:min-h-[540px]">
 
         {image && !imageError && (
           <img
             src={image}
-            alt={destination.name}
+            alt={destination.name || "Tourist destination"}
             onError={() => setImageError(true)}
-            className="absolute inset-0 h-full w-full object-cover object-top"
+            className="absolute inset-0 h-full w-full object-cover"
           />
         )}
 
-        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-black/10" />
+        {/* Image Overlay */}
+        <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-black/10" />
 
-        <div className="relative mx-auto flex h-full max-w-7xl flex-col justify-end px-6 pb-12">
+        <div className="relative mx-auto flex min-h-[420px] max-w-7xl flex-col justify-between px-5 pb-10 pt-8 sm:px-8 md:min-h-[540px] md:px-12 md:pb-14">
 
           <Link
             to="/destinations"
-            className="mb-auto mt-8 w-fit rounded-lg border border-white/40 bg-black/20 px-4 py-2 text-sm font-semibold text-white backdrop-blur transition hover:bg-white/20"
+            className="w-fit rounded-xl border border-white/30 bg-black/20 px-5 py-3 text-sm font-semibold text-white backdrop-blur-md transition hover:border-white/60 hover:bg-white/20"
           >
             ← Back to Destinations
           </Link>
 
-          <span className="mb-4 w-fit rounded-full bg-orange-500 px-4 py-2 text-xs font-bold uppercase tracking-wider text-white">
-            {destination.category || "Destination"}
-          </span>
+          <div className="max-w-4xl">
 
-          <h1 className="text-3xl font-extrabold text-white md:text-5xl">
-            {destination.name}
-          </h1>
+            <span className="inline-block rounded-full bg-orange-500 px-5 py-2 text-xs font-extrabold uppercase tracking-widest text-white shadow-lg">
+              {destination.category || "Destination"}
+            </span>
 
-          <p className="mt-3 flex items-center gap-2 text-sm text-white/90 md:text-base">
-            <span>📍</span>
-            {[destination.district, destination.state]
-              .filter(Boolean)
-              .join(", ")}
-          </p>
+            <h1 className="mt-5 text-4xl font-black leading-tight tracking-tight text-white sm:text-5xl md:text-6xl">
+              {destination.name}
+            </h1>
+
+            <p className="mt-5 flex items-center gap-2 text-base font-medium text-white/90 md:text-lg">
+              <span className="text-xl">📍</span>
+              {[destination.district, destination.state]
+                .filter(Boolean)
+                .join(", ") || "Location unavailable"}
+            </p>
+
+            <p className="mt-4 max-w-2xl text-sm leading-7 text-white/80 md:text-base">
+              Discover the history, culture and beauty of this remarkable
+              destination in Eastern India.
+            </p>
+
+          </div>
         </div>
       </section>
 
-      {/* Destination Information */}
-      <section className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-6 py-12 md:grid-cols-3 md:py-16">
+      {/* Main Information */}
+      <section className="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-5 py-12 sm:px-8 md:grid-cols-3 md:gap-10 md:px-12 md:py-16">
 
-        {/* Main Description */}
+        {/* About Destination */}
         <div className="md:col-span-2">
 
-          <p className="text-sm font-bold uppercase tracking-widest text-orange-500">
-            Discover and Explore
-          </p>
+          <div className="mb-8">
+            <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-orange-500">
+              Discover and Explore
+            </p>
 
-          <h2 className="mt-3 text-2xl font-extrabold text-emerald-950 md:text-3xl">
-            About {destination.name}
-          </h2>
+            <h2 className="mt-3 text-3xl font-black text-emerald-950 md:text-4xl">
+              About {destination.name}
+            </h2>
 
-          <p className="mt-6 text-base leading-8 text-gray-600">
+            <div className="mt-4 h-1 w-20 rounded-full bg-orange-500" />
+          </div>
+
+          <p className="text-base leading-8 text-gray-600">
             {destination.description ||
               "Explore the history, culture and beauty of this remarkable destination."}
           </p>
 
           {/* Location Information */}
-          <div className="mt-10 rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
+          <div className="mt-10 rounded-2xl border border-gray-100 bg-white p-6 shadow-sm transition hover:shadow-md sm:p-8">
 
-            <h3 className="text-xl font-bold text-emerald-900">
-              Location Information
-            </h3>
-
-            <div className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2">
-
-              <div>
-                <p className="text-sm text-gray-500">
-                  District
-                </p>
-                <p className="mt-1 font-semibold text-gray-800">
-                  {destination.district || "Not available"}
-                </p>
+            <div className="flex items-center gap-3">
+              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-50 text-2xl">
+                📍
               </div>
 
               <div>
-                <p className="text-sm text-gray-500">
-                  State
-                </p>
-                <p className="mt-1 font-semibold text-gray-800">
-                  {destination.state || "Not available"}
+                <h3 className="text-xl font-extrabold text-emerald-950">
+                  Location Information
+                </h3>
+                <p className="mt-1 text-sm text-gray-500">
+                  Know where this destination is located.
                 </p>
               </div>
+            </div>
 
-              <div>
-                <p className="text-sm text-gray-500">
-                  Category
-                </p>
-                <p className="mt-1 font-semibold text-gray-800">
-                  {destination.category || "Not available"}
-                </p>
-              </div>
+            <div className="mt-7 grid grid-cols-1 gap-6 border-t border-gray-100 pt-6 sm:grid-cols-2">
 
-              <div>
-                <p className="text-sm text-gray-500">
-                  Destination ID
-                </p>
-                <p className="mt-1 font-semibold text-gray-800">
-                  {destination.id}
-                </p>
-              </div>
+              {[
+                {
+                  label: "District",
+                  value: destination.district,
+                  icon: "🏙️",
+                },
+                {
+                  label: "State",
+                  value: destination.state,
+                  icon: "🗺️",
+                },
+                {
+                  label: "Category",
+                  value: destination.category,
+                  icon: "🏛️",
+                },
+                {
+                  label: "Destination ID",
+                  value: destination.id,
+                  icon: "🔖",
+                },
+              ].map((item) => (
+                <div key={item.label} className="flex items-start gap-3">
+                  <span className="text-xl">{item.icon}</span>
+                  <div>
+                    <p className="text-sm text-gray-500">{item.label}</p>
+                    <p className="mt-1 font-bold text-gray-800">
+                      {item.value || "Not available"}
+                    </p>
+                  </div>
+                </div>
+              ))}
 
             </div>
           </div>
         </div>
 
-        {/* Quick Information */}
-        <aside className="h-fit rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
+        {/* Travel Information */}
+        <aside className="h-fit rounded-2xl border border-gray-100 bg-white p-6 shadow-sm sm:p-8">
 
-          <h3 className="text-xl font-bold text-emerald-900">
-            Travel Information
-          </h3>
+          <div className="flex items-center gap-3">
+            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-orange-50 text-2xl">
+              🧳
+            </div>
+
+            <div>
+              <h3 className="text-xl font-extrabold text-emerald-950">
+                Travel Information
+              </h3>
+              <p className="mt-1 text-xs text-gray-500">
+                Useful details for visitors
+              </p>
+            </div>
+          </div>
 
           {/* Entry Fee */}
-          <div className="mt-6 border-b border-gray-100 pb-5">
-            <p className="text-sm text-gray-500">
-              Entry Fee
-            </p>
+          <div className="mt-8 border-b border-gray-100 pb-6">
+            <div className="flex items-center gap-2">
+              <span className="text-xl">🎟️</span>
+              <p className="text-sm font-semibold text-gray-500">
+                Entry Fee
+              </p>
+            </div>
 
-            <p className="mt-2 text-lg font-bold text-gray-800">
+            <p className="mt-3 text-2xl font-black text-emerald-900">
               {entryFee}
             </p>
 
             {!destination.entryFeeVerified && (
-              <p className="mt-1 text-xs text-orange-600">
-                Fee information is not verified.
+              <p className="mt-2 text-xs leading-5 text-orange-600">
+                ⚠️ Fee information is not verified.
+              </p>
+            )}
+
+            {destination.entryFeeVerified && (
+              <p className="mt-2 text-xs font-medium text-emerald-600">
+                ✓ Verified information
               </p>
             )}
           </div>
 
           {/* Best Time to Visit */}
-          <div className="pt-5">
-            <p className="text-sm text-gray-500">
-              Best Time to Visit
-            </p>
+          <div className="pt-6">
+            <div className="flex items-center gap-2">
+              <span className="text-xl">🌤️</span>
+              <p className="text-sm font-semibold text-gray-500">
+                Best Time to Visit
+              </p>
+            </div>
 
-            <p className="mt-2 font-bold text-gray-800">
+            <p className="mt-3 text-lg font-bold text-gray-800">
               {bestTimeToVisit}
             </p>
 
             {!destination.bestTimeVerified && (
-              <p className="mt-1 text-xs text-orange-600">
-                Information is not verified.
+              <p className="mt-2 text-xs leading-5 text-orange-600">
+                ⚠️ Information is not verified.
+              </p>
+            )}
+
+            {destination.bestTimeVerified && (
+              <p className="mt-2 text-xs font-medium text-emerald-600">
+                ✓ Verified information
               </p>
             )}
           </div>
 
           <Link
             to="/destinations"
-            className="mt-8 block rounded-xl bg-emerald-700 px-5 py-3 text-center text-sm font-bold text-white transition hover:bg-emerald-800"
+            className="mt-8 flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-800 px-5 py-4 text-center text-sm font-bold text-white transition hover:bg-orange-500 hover:shadow-lg"
           >
             Explore More Destinations
+            <span>→</span>
           </Link>
 
         </aside>
       </section>
+
       {/* Destination Image Gallery */}
-      <div className="mx-auto max-w-7xl px-6 pb-16">
+      <section className="mx-auto max-w-7xl px-5 pb-16 sm:px-8 md:px-12">
+
+        <div className="mb-8">
+          <p className="text-xs font-extrabold uppercase tracking-[0.2em] text-orange-500">
+            Visual Experience
+          </p>
+
+          <h2 className="mt-3 text-3xl font-black text-emerald-950">
+            Explore the Gallery
+          </h2>
+
+          <p className="mt-2 text-sm leading-6 text-gray-500">
+            Take a closer look at this destination through its photographs.
+          </p>
+        </div>
+
         <DestinationGallery destinationId={destination.id} />
-      </div>
+
+      </section>
+
     </main>
   );
 }

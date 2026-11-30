@@ -18,7 +18,7 @@ function Guides() {
       setError("");
 
       const data = await getAllGuides();
-      setGuides(data);
+      setGuides(Array.isArray(data) ? data : []);
     } catch (err) {
       console.error("Error fetching guides:", err);
       setError("Unable to load tour guides. Please try again.");
@@ -40,7 +40,7 @@ function Guides() {
 
   const filteredGuides = useMemo(() => {
     return guides.filter((guide) => {
-      const searchText = search.toLowerCase();
+      const searchText = search.trim().toLowerCase();
 
       const matchesSearch =
         guide.name?.toLowerCase().includes(searchText) ||
@@ -56,60 +56,68 @@ function Guides() {
     });
   }, [guides, search, selectedDistrict]);
 
+  const clearFilters = () => {
+    setSearch("");
+    setSelectedDistrict("ALL");
+  };
+
   return (
-    <main className="min-h-screen bg-gray-50">
+    <main className="min-h-screen overflow-hidden bg-gray-50">
       {/* Hero Section */}
-      <section className="bg-gradient-to-br from-emerald-950 via-emerald-800 to-teal-700 px-6 py-20 text-center">
-        <p className="text-sm font-bold uppercase tracking-[0.25em] text-orange-300">
+      <section className="bg-gradient-to-br from-emerald-950 via-emerald-800 to-teal-700 px-4 py-14 text-center sm:px-6 sm:py-20">
+        <p className="text-xs font-bold uppercase tracking-[0.2em] text-orange-300 sm:text-sm sm:tracking-[0.25em]">
           Explore Eastern India
         </p>
 
-        <h1 className="mt-4 text-4xl font-extrabold text-white md:text-5xl">
+        <h1 className="mt-4 text-3xl font-extrabold leading-tight text-white sm:text-4xl md:text-5xl">
           Local Tour Guides
         </h1>
 
-        <p className="mx-auto mt-5 max-w-2xl text-base leading-7 text-emerald-50 md:text-lg">
+        <p className="mx-auto mt-4 max-w-2xl text-sm leading-6 text-emerald-50 sm:mt-5 sm:text-base sm:leading-7 md:text-lg">
           Connect with local guides who know the history, culture and
           hidden stories of Eastern India.
         </p>
 
-        <div className="mx-auto mt-8 h-1 w-20 rounded-full bg-orange-400" />
+        <div className="mx-auto mt-7 h-1 w-16 rounded-full bg-orange-400 sm:mt-8 sm:w-20" />
       </section>
 
       {/* Guides Section */}
-      <section className="mx-auto max-w-7xl px-6 py-14">
-        <div className="mb-8">
-          <p className="text-sm font-bold uppercase tracking-widest text-orange-500">
+      <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
+        <div className="mb-7 sm:mb-8">
+          <p className="text-xs font-bold uppercase tracking-widest text-orange-500 sm:text-sm">
             Meet Local Experts
           </p>
 
-          <h2 className="mt-2 text-3xl font-extrabold text-emerald-950">
+          <h2 className="mt-2 text-2xl font-extrabold leading-tight text-emerald-950 sm:text-3xl">
             Find Your Tour Guide
           </h2>
 
-          <p className="mt-3 text-gray-500">
+          <p className="mt-3 text-sm leading-6 text-gray-500 sm:text-base">
             Discover experienced local guides for your next adventure.
           </p>
         </div>
 
         {/* Search */}
-        <div className="mb-6">
+        <div className="mb-5">
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search by name, language or specialization..."
-            className="w-full rounded-xl border border-gray-200 bg-white px-5 py-4 text-sm outline-none transition focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100"
+            aria-label="Search tour guides"
+            className="w-full min-w-0 rounded-xl border border-gray-200 bg-white px-4 py-3.5 text-sm outline-none transition placeholder:text-gray-400 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 sm:px-5 sm:py-4"
           />
         </div>
 
         {/* District Filters */}
-        <div className="mb-10 flex flex-wrap gap-3">
+        <div className="mb-8 flex flex-wrap gap-2 sm:mb-10 sm:gap-3">
           {districts.map((district) => (
             <button
               key={district}
+              type="button"
               onClick={() => setSelectedDistrict(district)}
-              className={`rounded-full px-5 py-2.5 text-sm font-semibold transition ${
+              aria-pressed={selectedDistrict === district}
+              className={`min-h-10 rounded-full px-4 py-2.5 text-xs font-semibold transition sm:px-5 sm:text-sm ${
                 selectedDistrict === district
                   ? "bg-emerald-700 text-white shadow-md"
                   : "border border-gray-200 bg-white text-gray-600 hover:border-emerald-600 hover:text-emerald-700"
@@ -120,25 +128,28 @@ function Guides() {
           ))}
         </div>
 
-        {/* Loading */}
+        {/* Loading State */}
         {loading && (
-          <div className="py-16 text-center">
-            <div className="mx-auto h-12 w-12 animate-spin rounded-full border-4 border-emerald-200 border-t-emerald-700" />
+          <div className="py-12 text-center sm:py-16">
+            <div className="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-emerald-200 border-t-emerald-700 sm:h-12 sm:w-12" />
 
-            <p className="mt-4 font-semibold text-emerald-800">
+            <p className="mt-4 text-sm font-semibold text-emerald-800 sm:text-base">
               Loading tour guides...
             </p>
           </div>
         )}
 
-        {/* Error */}
+        {/* Error State */}
         {!loading && error && (
-          <div className="rounded-2xl bg-white p-10 text-center shadow-sm">
-            <p className="font-semibold text-red-600">{error}</p>
+          <div className="rounded-2xl bg-white px-5 py-10 text-center shadow-sm sm:p-10">
+            <p className="text-sm font-semibold text-red-600 sm:text-base">
+              {error}
+            </p>
 
             <button
+              type="button"
               onClick={fetchGuides}
-              className="mt-5 rounded-lg bg-emerald-700 px-6 py-3 font-semibold text-white transition hover:bg-emerald-800"
+              className="mt-5 min-h-11 rounded-lg bg-emerald-700 px-6 py-3 text-sm font-semibold text-white transition hover:bg-emerald-800"
             >
               Try Again
             </button>
@@ -148,11 +159,27 @@ function Guides() {
         {/* Guide Cards */}
         {!loading && !error && filteredGuides.length > 0 && (
           <>
-            <p className="mb-5 text-sm text-gray-500">
-              Showing {filteredGuides.length} of {guides.length} guides
-            </p>
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
+              <p className="text-sm text-gray-500">
+                Showing{" "}
+                <span className="font-bold text-emerald-800">
+                  {filteredGuides.length}
+                </span>{" "}
+                of {guides.length} guides
+              </p>
 
-            <div className="grid grid-cols-1 gap-7 sm:grid-cols-2 lg:grid-cols-3">
+              {(search || selectedDistrict !== "ALL") && (
+                <button
+                  type="button"
+                  onClick={clearFilters}
+                  className="text-sm font-semibold text-emerald-700 transition hover:text-orange-500"
+                >
+                  Clear Filters
+                </button>
+              )}
+            </div>
+
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3 lg:gap-7">
               {filteredGuides.map((guide) => (
                 <GuideCard key={guide.id} guide={guide} />
               ))}
@@ -162,26 +189,32 @@ function Guides() {
 
         {/* Empty State */}
         {!loading && !error && filteredGuides.length === 0 && (
-          <div className="rounded-2xl bg-white px-6 py-16 text-center shadow-sm">
-            <div className="text-5xl">🔍</div>
+          <div className="rounded-2xl border border-dashed border-gray-300 bg-white px-5 py-12 text-center shadow-sm sm:px-6 sm:py-16">
+            <div className="text-4xl sm:text-5xl">
+              {guides.length === 0 ? "🧭" : "🔍"}
+            </div>
 
-            <h3 className="mt-4 text-xl font-bold text-emerald-950">
-              No Guides Found
+            <h3 className="mt-4 text-lg font-bold text-emerald-950 sm:text-xl">
+              {guides.length === 0
+                ? "No Guides Available"
+                : "No Guides Found"}
             </h3>
 
-            <p className="mt-2 text-gray-500">
-              Try another search term or district.
+            <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-gray-500 sm:text-base">
+              {guides.length === 0
+                ? "Our local tour guides will be added soon. Please check back later."
+                : "Try another search term or select a different district."}
             </p>
 
-            <button
-              onClick={() => {
-                setSearch("");
-                setSelectedDistrict("ALL");
-              }}
-              className="mt-5 font-semibold text-emerald-700 hover:text-orange-500"
-            >
-              Clear Filters
-            </button>
+            {(search || selectedDistrict !== "ALL") && (
+              <button
+                type="button"
+                onClick={clearFilters}
+                className="mt-5 min-h-11 rounded-lg bg-emerald-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-800"
+              >
+                Clear Filters
+              </button>
+            )}
           </div>
         )}
       </section>

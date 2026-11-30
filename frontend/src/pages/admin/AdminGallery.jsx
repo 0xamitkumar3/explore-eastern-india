@@ -1,8 +1,6 @@
 
 import { useEffect, useState } from "react";
-import {
-  getAllDestinations,
-} from "../../services/destinationService";
+import { getAllDestinations } from "../../services/destinationService";
 import {
   getDestinationImages,
   uploadDestinationImage,
@@ -88,19 +86,12 @@ function AdminGallery() {
       setError("");
       setSuccess("");
 
-      await uploadDestinationImage(
-        selectedDestination,
-        selectedFile
-      );
+      await uploadDestinationImage(selectedDestination, selectedFile);
 
       setSelectedFile(null);
-
-      // Reset file input
       e.target.reset();
 
-      const updatedImages = await getDestinationImages(
-        selectedDestination
-      );
+      const updatedImages = await getDestinationImages(selectedDestination);
 
       setImages(updatedImages);
       setSuccess("Image uploaded successfully!");
@@ -147,34 +138,34 @@ function AdminGallery() {
   };
 
   return (
-    <div>
+    <div className="w-full min-w-0">
       {/* Heading */}
-      <div className="mb-8">
-        <h2 className="text-2xl font-bold text-emerald-950">
+      <div className="mb-6 sm:mb-8">
+        <h2 className="text-xl font-bold text-emerald-950 sm:text-2xl">
           Image Gallery
         </h2>
 
-        <p className="mt-2 text-gray-500">
+        <p className="mt-2 text-sm text-gray-500 sm:text-base">
           Upload and manage destination photographs.
         </p>
       </div>
 
       {/* Messages */}
       {success && (
-        <div className="mb-5 rounded-lg border border-green-200 bg-green-50 p-4 text-green-700">
+        <div className="mb-5 break-words rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-700 sm:p-4">
           {success}
         </div>
       )}
 
       {error && (
-        <div className="mb-5 rounded-lg border border-red-200 bg-red-50 p-4 text-red-700">
+        <div className="mb-5 break-words rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700 sm:p-4">
           {error}
         </div>
       )}
 
       {/* Destination Selection */}
-      <div className="mb-6 rounded-xl bg-white p-6 shadow-sm">
-        <label className="mb-3 block font-semibold text-gray-700">
+      <div className="mb-6 rounded-xl bg-white p-4 shadow-sm sm:p-6">
+        <label className="mb-3 block text-sm font-semibold text-gray-700 sm:text-base">
           Select Destination
         </label>
 
@@ -187,7 +178,7 @@ function AdminGallery() {
             setSuccess("");
           }}
           disabled={loadingDestinations}
-          className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none focus:border-emerald-600 md:max-w-lg"
+          className="w-full rounded-lg border border-gray-300 px-4 py-3 text-sm outline-none transition focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100 sm:max-w-lg"
         >
           <option value="">
             {loadingDestinations
@@ -196,10 +187,7 @@ function AdminGallery() {
           </option>
 
           {destinations.map((destination) => (
-            <option
-              key={destination.id}
-              value={destination.id}
-            >
+            <option key={destination.id} value={destination.id}>
               {destination.name} - {destination.district}
             </option>
           ))}
@@ -210,14 +198,14 @@ function AdminGallery() {
       {selectedDestination && (
         <form
           onSubmit={handleUpload}
-          className="mb-8 rounded-xl bg-white p-6 shadow-sm"
+          className="mb-6 rounded-xl bg-white p-4 shadow-sm sm:mb-8 sm:p-6"
         >
           <h3 className="mb-5 text-lg font-bold text-emerald-950">
             Upload New Image
           </h3>
 
-          <div className="flex flex-col gap-4 md:flex-row md:items-end">
-            <div className="flex-1">
+          <div className="flex min-w-0 flex-col gap-4 md:flex-row md:items-end">
+            <div className="min-w-0 flex-1">
               <label className="mb-2 block text-sm font-medium text-gray-700">
                 Choose Image
               </label>
@@ -228,11 +216,11 @@ function AdminGallery() {
                 onChange={(e) =>
                   setSelectedFile(e.target.files?.[0] || null)
                 }
-                className="w-full rounded-lg border border-gray-300 p-3 file:mr-4 file:rounded-md file:border-0 file:bg-emerald-100 file:px-4 file:py-2 file:font-semibold file:text-emerald-800"
+                className="w-full min-w-0 rounded-lg border border-gray-300 p-2 text-sm file:mr-2 file:rounded-md file:border-0 file:bg-emerald-100 file:px-3 file:py-2 file:text-xs file:font-semibold file:text-emerald-800 sm:p-3 sm:file:mr-4 sm:file:px-4 sm:file:text-sm"
               />
 
               {selectedFile && (
-                <p className="mt-2 text-sm text-gray-500">
+                <p className="mt-2 break-all text-xs text-gray-500 sm:text-sm">
                   Selected: {selectedFile.name}
                 </p>
               )}
@@ -241,7 +229,7 @@ function AdminGallery() {
             <button
               type="submit"
               disabled={uploading || !selectedFile}
-              className="rounded-lg bg-emerald-800 px-7 py-3 font-semibold text-white transition hover:bg-emerald-900 disabled:cursor-not-allowed disabled:opacity-50"
+              className="w-full rounded-lg bg-emerald-800 px-7 py-3 text-sm font-semibold text-white transition hover:bg-emerald-900 disabled:cursor-not-allowed disabled:opacity-50 md:w-auto"
             >
               {uploading ? "Uploading..." : "Upload Image"}
             </button>
@@ -250,8 +238,8 @@ function AdminGallery() {
       )}
 
       {/* Image Gallery */}
-      <div className="rounded-xl bg-white p-6 shadow-sm">
-        <div className="mb-6 flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+      <div className="min-w-0 rounded-xl bg-white p-4 shadow-sm sm:p-6">
+        <div className="mb-5 flex flex-col justify-between gap-2 sm:mb-6 sm:flex-row sm:items-center">
           <h3 className="text-lg font-bold text-emerald-950">
             Uploaded Images
           </h3>
@@ -262,54 +250,50 @@ function AdminGallery() {
         </div>
 
         {!selectedDestination ? (
-          <p className="py-10 text-center text-gray-500">
-            Select a destination to view its images.
-          </p>
+          <div className="px-2 py-10 text-center">
+            <p className="text-sm text-gray-500">
+              Select a destination to view its images.
+            </p>
+          </div>
         ) : loadingImages ? (
-          <p className="py-10 text-center text-gray-500">
-            Loading images...
-          </p>
+          <div className="px-2 py-10 text-center">
+            <p className="text-sm text-gray-500">Loading images...</p>
+          </div>
         ) : images.length === 0 ? (
-          <p className="py-10 text-center text-gray-500">
-            No images uploaded for this destination yet.
-          </p>
+          <div className="px-2 py-10 text-center">
+            <p className="text-sm text-gray-500">
+              No images uploaded for this destination yet.
+            </p>
+          </div>
         ) : (
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 xl:grid-cols-3">
             {images.map((image) => (
               <div
                 key={image.id}
-                className="overflow-hidden rounded-xl border border-gray-200 bg-white"
+                className="min-w-0 overflow-hidden rounded-xl border border-gray-200 bg-white transition hover:shadow-md"
               >
-                <img
-                  src={getImageUrl(image.id)}
-                  alt={image.imageName || "Destination"}
-                  className="h-52 w-full bg-gray-100 object-cover"
-                  loading="lazy"
-                />
+                <div className="aspect-[4/3] w-full overflow-hidden bg-gray-100">
+                  <img
+                    src={getImageUrl(image.id)}
+                    alt="Destination"
+                    className="h-full w-full object-cover transition duration-300 hover:scale-105"
+                    loading="lazy"
+                  />
+                </div>
 
-                <div className="p-4">
-                  <p
-                    className="truncate font-semibold text-gray-800"
-                    title={image.imageName}
-                  >
-                    {image.imageName || "Destination Image"}
-                  </p>
-
-                  <p className="mt-1 text-xs text-gray-500">
-                    Image ID: {image.id}
-                  </p>
-
+                <div className="p-3 sm:p-4">
                   {image.uploadedAt && (
-                    <p className="mt-1 text-xs text-gray-500">
+                    <p className="text-xs text-gray-500">
                       Uploaded:{" "}
                       {new Date(image.uploadedAt).toLocaleDateString()}
                     </p>
                   )}
 
                   <button
+                    type="button"
                     onClick={() => handleDelete(image.id)}
                     disabled={deletingId !== null}
-                    className="mt-4 w-full rounded-lg bg-red-50 px-4 py-2 text-sm font-semibold text-red-600 transition hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="mt-4 w-full rounded-lg bg-red-50 px-4 py-2.5 text-sm font-semibold text-red-600 transition hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {deletingId === image.id
                       ? "Deleting..."

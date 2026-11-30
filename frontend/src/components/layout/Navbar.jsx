@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, NavLink } from "react-router-dom";
 
 const Navbar = () => {
@@ -12,34 +12,59 @@ const Navbar = () => {
     { name: "Guides", path: "/guides" },
   ];
 
+  // Close mobile menu using Escape key
+  useEffect(() => {
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
+        setIsMenuOpen(false);
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, []);
+
+  const closeMenu = () => setIsMenuOpen(false);
+
   const linkStyles = ({ isActive }) =>
-    `block text-sm font-medium transition ${
+    `relative block py-2 text-sm font-semibold transition-colors duration-200 ${
       isActive
         ? "text-emerald-700"
         : "text-gray-600 hover:text-emerald-700"
     }`;
 
   return (
-    <header className="sticky top-0 z-50 border-b border-gray-200 bg-white shadow-sm">
-      <nav className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
+    <header className="sticky top-0 z-50 border-b border-gray-100 bg-white/95 shadow-sm backdrop-blur-lg">
+
+      <nav className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4 sm:px-8 md:px-12">
 
         {/* Logo */}
         <Link
           to="/"
-          onClick={() => setIsMenuOpen(false)}
-          className="text-2xl font-bold text-emerald-700"
+          onClick={closeMenu}
+          className="shrink-0 text-xl font-black tracking-tight text-emerald-800 transition hover:opacity-80 sm:text-2xl"
         >
           Explore<span className="text-orange-500">Eastern</span>
+          <span className="ml-1 text-orange-500">.</span>
         </Link>
 
         {/* Desktop Navigation */}
-        <div className="hidden items-center gap-8 md:flex">
+        <div className="hidden items-center gap-7 lg:flex">
           {navItems.map((item) => (
             <NavLink
               key={item.name}
               to={item.path}
               end={item.path === "/"}
-              className={linkStyles}
+              className={({ isActive }) =>
+                `relative py-2 text-sm font-semibold transition-colors duration-200 ${
+                  isActive
+                    ? "text-emerald-700 after:absolute after:bottom-0 after:left-0 after:h-0.5 after:w-full after:rounded-full after:bg-orange-500"
+                    : "text-gray-600 hover:text-emerald-700"
+                }`
+              }
             >
               {item.name}
             </NavLink>
@@ -49,18 +74,20 @@ const Navbar = () => {
         {/* Desktop Login */}
         <Link
           to="/admin/login"
-          className="hidden rounded-full bg-emerald-700 px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-800 md:inline-block"
+          className="hidden items-center gap-2 rounded-full bg-emerald-800 px-6 py-2.5 text-sm font-bold text-white shadow-sm transition duration-300 hover:bg-orange-500 hover:shadow-md lg:inline-flex"
         >
-          Login
+          <span>Login</span>
+          <span>→</span>
         </Link>
 
         {/* Mobile Menu Button */}
         <button
           type="button"
-          onClick={() => setIsMenuOpen(!isMenuOpen)}
-          className="rounded-lg p-2 text-gray-700 hover:bg-gray-100 md:hidden"
-          aria-label={isMenuOpen ? "Close menu" : "Open menu"}
+          onClick={() => setIsMenuOpen((previous) => !previous)}
+          className="flex h-10 w-10 items-center justify-center rounded-xl border border-gray-200 text-gray-700 transition hover:bg-emerald-50 hover:text-emerald-800 focus:outline-none focus:ring-2 focus:ring-emerald-600 lg:hidden"
+          aria-label={isMenuOpen ? "Close navigation menu" : "Open navigation menu"}
           aria-expanded={isMenuOpen}
+          aria-controls="mobile-navigation"
         >
           {isMenuOpen ? (
             <svg
@@ -68,6 +95,7 @@ const Navbar = () => {
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
+              aria-hidden="true"
             >
               <path
                 strokeLinecap="round"
@@ -82,6 +110,7 @@ const Navbar = () => {
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
+              aria-hidden="true"
             >
               <path
                 strokeLinecap="round"
@@ -95,31 +124,68 @@ const Navbar = () => {
       </nav>
 
       {/* Mobile Navigation */}
-      {isMenuOpen && (
-        <div className="border-t border-gray-200 bg-white px-6 py-5 md:hidden">
-          <div className="flex flex-col gap-5">
-            {navItems.map((item) => (
-              <NavLink
-                key={item.name}
-                to={item.path}
-                end={item.path === "/"}
-                onClick={() => setIsMenuOpen(false)}
-                className={linkStyles}
-              >
-                {item.name}
-              </NavLink>
-            ))}
+      <div
+        id="mobile-navigation"
+        aria-hidden={!isMenuOpen}
+        className={`grid overflow-hidden border-t border-gray-100 bg-white transition-all duration-300 ease-in-out lg:hidden ${
+          isMenuOpen
+            ? "grid-rows-[1fr] opacity-100"
+            : "grid-rows-[0fr] opacity-0"
+        }`}
+      >
+        <div className="min-h-0 overflow-hidden">
+          <div className="px-5 py-5 sm:px-8">
 
+            <p className="mb-4 text-xs font-bold uppercase tracking-widest text-gray-400">
+              Navigation
+            </p>
+
+            <div className="flex flex-col gap-2">
+              {navItems.map((item) => (
+                <NavLink
+                  key={item.name}
+                  to={item.path}
+                  end={item.path === "/"}
+                  onClick={closeMenu}
+                  tabIndex={isMenuOpen ? 0 : -1}
+                  className={({ isActive }) =>
+                    `flex items-center justify-between rounded-xl px-4 py-3 text-sm font-semibold transition duration-200 ${
+                      isActive
+                        ? "bg-emerald-50 text-emerald-800"
+                        : "text-gray-600 hover:bg-gray-50 hover:text-emerald-700"
+                    }`
+                  }
+                >
+                  {({ isActive }) => (
+                    <>
+                      <span>{item.name}</span>
+                      {isActive && (
+                        <span className="h-2 w-2 rounded-full bg-orange-500" />
+                      )}
+                    </>
+                  )}
+                </NavLink>
+              ))}
+            </div>
+
+            {/* Mobile Login */}
             <Link
               to="/admin/login"
-              onClick={() => setIsMenuOpen(false)}
-              className="rounded-full bg-emerald-700 px-6 py-2.5 text-center text-sm font-semibold text-white transition hover:bg-emerald-800"
+              onClick={closeMenu}
+              tabIndex={isMenuOpen ? 0 : -1}
+              className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-800 px-5 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-orange-500"
             >
-              Login
+              Login to Admin Panel
+              <span>→</span>
             </Link>
+
+            <p className="mt-5 text-center text-xs text-gray-400">
+              Explore the beauty of Eastern India
+            </p>
+
           </div>
         </div>
-      )}
+      </div>
     </header>
   );
 };

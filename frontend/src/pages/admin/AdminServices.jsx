@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   getAllServices,
   createService,
@@ -29,22 +29,25 @@ function AdminServices() {
   const [editingId, setEditingId] = useState(null);
   const [formData, setFormData] = useState(initialFormData);
 
-  const fetchServices = async () => {
+  const fetchServices = useCallback(async () => {
     try {
+      setLoading(true);
       setError("");
+
       const data = await getAllServices();
-      setServices(data);
+
+      setServices(Array.isArray(data) ? data : []);
     } catch (err) {
       console.error("Failed to fetch services:", err);
-      setError("Failed to load tourism services.");
+      setError("Failed to load tourism services. Please try again.");
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     fetchServices();
-  }, []);
+  }, [fetchServices]);
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
@@ -154,20 +157,22 @@ function AdminServices() {
   };
 
   return (
-    <div>
+    <div className="w-full min-w-0">
       {/* Page Heading */}
       <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div>
-          <h2 className="text-2xl font-bold text-emerald-950">
+        <div className="min-w-0">
+          <h2 className="text-xl font-bold text-emerald-950 sm:text-2xl">
             Manage Tourism Services
           </h2>
 
-          <p className="mt-2 text-gray-500">
-            Add, edit and manage hotels, restaurants, transport and tour operators.
+          <p className="mt-2 text-sm text-gray-500 sm:text-base">
+            Add, edit and manage hotels, restaurants, transport and tour
+            operators.
           </p>
         </div>
 
         <button
+          type="button"
           onClick={() => {
             if (showForm) {
               resetForm();
@@ -180,7 +185,7 @@ function AdminServices() {
             setError("");
             setSuccess("");
           }}
-          className="rounded-lg bg-emerald-800 px-5 py-3 font-semibold text-white transition hover:bg-emerald-900"
+          className="w-full rounded-lg bg-emerald-800 px-5 py-3 text-sm font-semibold text-white transition hover:bg-emerald-900 sm:w-auto sm:text-base"
         >
           {showForm ? "Cancel" : "+ Add Service"}
         </button>
@@ -188,14 +193,20 @@ function AdminServices() {
 
       {/* Success Message */}
       {success && (
-        <div className="mb-5 rounded-lg border border-green-200 bg-green-50 p-4 text-green-700">
+        <div
+          role="status"
+          className="mb-5 break-words rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-700 sm:p-4 sm:text-base"
+        >
           {success}
         </div>
       )}
 
       {/* Error Message */}
       {error && (
-        <div className="mb-5 rounded-lg border border-red-200 bg-red-50 p-4 text-red-700">
+        <div
+          role="alert"
+          className="mb-5 break-words rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700 sm:p-4 sm:text-base"
+        >
           {error}
         </div>
       )}
@@ -204,9 +215,9 @@ function AdminServices() {
       {showForm && (
         <form
           onSubmit={handleSubmit}
-          className="mb-8 rounded-xl border border-gray-100 bg-white p-6 shadow-sm"
+          className="mb-8 rounded-xl border border-gray-100 bg-white p-4 shadow-sm sm:p-6"
         >
-          <h3 className="mb-6 text-xl font-bold text-emerald-950">
+          <h3 className="mb-6 text-lg font-bold text-emerald-950 sm:text-xl">
             {editingId !== null
               ? "Edit Tourism Service"
               : "Add New Tourism Service"}
@@ -312,7 +323,7 @@ function AdminServices() {
                 onChange={handleChange}
                 rows="2"
                 maxLength="500"
-                className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none focus:border-emerald-600"
+                className="w-full resize-y rounded-lg border border-gray-300 px-4 py-3 outline-none focus:border-emerald-600"
                 placeholder="Enter complete address..."
               />
             </div>
@@ -329,32 +340,33 @@ function AdminServices() {
                 onChange={handleChange}
                 rows="4"
                 maxLength="1000"
-                className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none focus:border-emerald-600"
+                className="w-full resize-y rounded-lg border border-gray-300 px-4 py-3 outline-none focus:border-emerald-600"
                 placeholder="Write about this tourism service..."
               />
             </div>
 
             {/* Verification */}
             <div className="md:col-span-2">
-              <label className="flex items-center gap-2 text-sm text-gray-700">
+              <label className="flex items-start gap-2 text-sm text-gray-700">
                 <input
                   type="checkbox"
                   name="verified"
                   checked={formData.verified}
                   onChange={handleChange}
-                  className="h-4 w-4 accent-emerald-700"
+                  className="mt-0.5 h-4 w-4 shrink-0 accent-emerald-700"
                 />
                 Mark this service as verified
               </label>
             </div>
           </div>
 
-          {/* Submit */}
-          <div className="mt-7 flex justify-end gap-3">
+          {/* Submit Buttons */}
+          <div className="mt-7 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
             <button
               type="button"
               onClick={resetForm}
-              className="rounded-lg border border-gray-300 px-6 py-3 font-semibold text-gray-700 transition hover:bg-gray-100"
+              disabled={saving}
+              className="w-full rounded-lg border border-gray-300 px-6 py-3 font-semibold text-gray-700 transition hover:bg-gray-100 disabled:opacity-50 sm:w-auto"
             >
               Cancel
             </button>
@@ -362,7 +374,7 @@ function AdminServices() {
             <button
               type="submit"
               disabled={saving}
-              className="rounded-lg bg-orange-500 px-7 py-3 font-semibold text-white transition hover:bg-orange-600 disabled:cursor-not-allowed disabled:opacity-60"
+              className="w-full rounded-lg bg-orange-500 px-7 py-3 font-semibold text-white transition hover:bg-orange-600 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
             >
               {saving
                 ? "Saving..."
@@ -375,17 +387,57 @@ function AdminServices() {
       )}
 
       {/* Services Table */}
-      <div className="overflow-x-auto rounded-xl bg-white shadow-sm">
+      <div className="w-full min-w-0 overflow-x-auto rounded-xl bg-white shadow-sm">
         {loading ? (
-          <p className="p-6 text-gray-500">
-            Loading tourism services...
-          </p>
+          <div className="p-8 text-center">
+            <div className="mx-auto h-8 w-8 animate-spin rounded-full border-4 border-emerald-100 border-t-emerald-700" />
+
+            <p className="mt-3 text-sm text-gray-500">
+              Loading tourism services...
+            </p>
+          </div>
+        ) : error && services.length === 0 ? (
+          <div className="p-8 text-center">
+            <p className="font-medium text-red-600">
+              Unable to load tourism services.
+            </p>
+
+            <button
+              type="button"
+              onClick={fetchServices}
+              className="mt-4 rounded-lg bg-emerald-800 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-900"
+            >
+              Try Again
+            </button>
+          </div>
         ) : services.length === 0 ? (
-          <p className="p-6 text-gray-500">
-            No tourism services found.
-          </p>
+          <div className="p-10 text-center">
+            <div className="text-4xl">🏨</div>
+
+            <h3 className="mt-3 text-lg font-semibold text-gray-800">
+              No Tourism Services Available
+            </h3>
+
+            <p className="mt-2 text-sm text-gray-500">
+              Start by adding your first tourism service.
+            </p>
+
+            <button
+              type="button"
+              onClick={() => {
+                setFormData(initialFormData);
+                setEditingId(null);
+                setShowForm(true);
+                setError("");
+                setSuccess("");
+              }}
+              className="mt-5 rounded-lg bg-emerald-800 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-900"
+            >
+              + Add Service
+            </button>
+          </div>
         ) : (
-          <table className="w-full text-left">
+          <table className="w-full min-w-[800px] text-left">
             <thead className="bg-gray-100 text-gray-600">
               <tr>
                 <th className="p-4">ID</th>
@@ -416,11 +468,11 @@ function AdminServices() {
 
                   <td className="p-4">
                     {service.verified ? (
-                      <span className="rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-700">
+                      <span className="whitespace-nowrap rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-700">
                         Verified
                       </span>
                     ) : (
-                      <span className="rounded-full bg-gray-100 px-3 py-1 text-xs font-semibold text-gray-600">
+                      <span className="whitespace-nowrap rounded-full bg-gray-100 px-3 py-1 text-xs font-semibold text-gray-600">
                         Pending
                       </span>
                     )}
@@ -429,6 +481,7 @@ function AdminServices() {
                   <td className="p-4">
                     <div className="flex gap-2">
                       <button
+                        type="button"
                         onClick={() => handleEdit(service)}
                         disabled={deletingId !== null}
                         className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:opacity-50"
@@ -437,6 +490,7 @@ function AdminServices() {
                       </button>
 
                       <button
+                        type="button"
                         onClick={() => handleDelete(service.id)}
                         disabled={deletingId !== null}
                         className="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
