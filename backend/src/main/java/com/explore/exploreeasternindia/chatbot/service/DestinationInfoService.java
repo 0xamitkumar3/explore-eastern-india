@@ -1,3 +1,4 @@
+
 package com.explore.exploreeasternindia.chatbot.service;
 
 import com.explore.exploreeasternindia.destination.entity.Destination;
@@ -18,8 +19,8 @@ public class DestinationInfoService {
         this.destinationService = destinationService;
     }
 
-    // Detect entry-fee-related questions.
     public boolean isEntryFeeQuestion(String message) {
+        if (message == null) return false;
 
         String keyword = message.toLowerCase(Locale.ROOT);
 
@@ -35,8 +36,8 @@ public class DestinationInfoService {
                 || keyword.contains("cost to enter");
     }
 
-    // Detect best-time-to-visit questions.
     public boolean isBestTimeQuestion(String message) {
+        if (message == null) return false;
 
         String keyword = message.toLowerCase(Locale.ROOT);
 
@@ -51,23 +52,38 @@ public class DestinationInfoService {
                 || keyword.contains("time to visit");
     }
 
-    // Find destinations explicitly mentioned by the user.
     private List<Destination> findMentionedDestinations(String message) {
+
+        if (message == null || message.isBlank()) {
+            return List.of();
+        }
 
         String keyword = message.toLowerCase(Locale.ROOT);
 
         return destinationService.getAllDestinations()
                 .stream()
-                .filter(destination ->
-                        destination.getName() != null
-                                && keyword.contains(
-                                destination.getName().toLowerCase(Locale.ROOT)
-                        )
-                )
+                .filter(destination -> {
+                    String name = destination.getName();
+
+                    if (name == null || name.isBlank()) {
+                        return false;
+                    }
+
+                    String normalizedName = name.toLowerCase(Locale.ROOT);
+
+                    // Match complete name or individual meaningful words.
+                    if (keyword.contains(normalizedName)) {
+                        return true;
+                    }
+
+                    return normalizedName.split("\\s+").length > 1
+                            && normalizedName.split("\\s+").length <= 3
+                            && normalizedName.split("\\s+")[0].length() >= 4
+                            && keyword.contains(normalizedName.split("\\s+")[0]);
+                })
                 .toList();
     }
 
-    // Return controlled entry-fee information.
     public String getEntryFeeResponse(String message) {
 
         List<Destination> destinations =
@@ -81,9 +97,7 @@ public class DestinationInfoService {
         return destinations.stream()
                 .map(destination -> {
 
-                    if (!Boolean.TRUE.equals(
-                            destination.getEntryFeeVerified())) {
-
+                    if (!Boolean.TRUE.equals(destination.getEntryFeeVerified())) {
                         return destination.getName()
                                 + ": Entry-fee information is currently "
                                 + "unverified. I cannot confirm whether "
@@ -111,24 +125,20 @@ public class DestinationInfoService {
                 .collect(Collectors.joining("\n"));
     }
 
-    // Return controlled best-time-to-visit information.
     public String getBestTimeResponse(String message) {
 
         List<Destination> destinations =
                 findMentionedDestinations(message);
 
         if (destinations.isEmpty()) {
-            return "Which destination are you planning to visit? "
-                    + "Please specify its name so I can check "
-                    + "the available visiting-time information.";
+            return "I couldn't identify that destination in our database. "
+                    + "Please check the destination name.";
         }
 
         return destinations.stream()
                 .map(destination -> {
 
-                    if (!Boolean.TRUE.equals(
-                            destination.getBestTimeVerified())) {
-
+                    if (!Boolean.TRUE.equals(destination.getBestTimeVerified())) {
                         return destination.getName()
                                 + ": Best time to visit is currently "
                                 + "unverified or unavailable in our database. "

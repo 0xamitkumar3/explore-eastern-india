@@ -1,3 +1,4 @@
+
 package com.explore.exploreeasternindia.chatbot.service;
 
 import org.springframework.ai.chat.client.ChatClient;
@@ -14,6 +15,7 @@ public class ChatbotService {
     private final DestinationContextService destinationContextService;
     private final TourismContextService tourismContextService;
     private final ItineraryService itineraryService;
+    private final ChatMemoryService chatMemoryService;
 
     public ChatbotService(
             ChatClient.Builder builder,
@@ -21,12 +23,14 @@ public class ChatbotService {
             ItineraryService itineraryService,
             DestinationInfoService destinationInfoService,
             DestinationContextService destinationContextService,
-            TourismContextService tourismContextService) {
+            TourismContextService tourismContextService,
+            ChatMemoryService chatMemoryService) {
 
         this.itineraryService = itineraryService;
         this.destinationInfoService = destinationInfoService;
         this.destinationContextService = destinationContextService;
         this.tourismContextService = tourismContextService;
+        this.chatMemoryService = chatMemoryService;
 
         this.chatClient = builder
                 .defaultAdvisors(
@@ -37,17 +41,21 @@ public class ChatbotService {
 
     public String sendMessage(String conversationId, String message) {
 
-        // Handle factual entry-fee questions using Java.
+        if (message == null || message.isBlank()) {
+            return "Please enter a message so I can help you.";
+        }
+
+        // Handle entry-fee questions using Java.
         if (destinationInfoService.isEntryFeeQuestion(message)) {
             return destinationInfoService.getEntryFeeResponse(message);
         }
 
-        // Handle factual best-time questions using Java.
+        // Handle best-time questions using Java.
         if (destinationInfoService.isBestTimeQuestion(message)) {
             return destinationInfoService.getBestTimeResponse(message);
         }
 
-        // Handle itinerary requests using Java-controlled selection.
+        // Handle itinerary requests using Java.
         if (itineraryService.isItineraryRequest(message)) {
             return itineraryService.generateItinerary(
                     message,
@@ -64,228 +72,145 @@ public class ChatbotService {
                 || normalizedMessage.contains("medical center")) {
 
             return """
-            I currently don't have hospital or medical facility
-            listings in our Explore Eastern India database.
+                    I currently don't have hospital or medical facility
+                    listings in our Explore Eastern India database.
 
-            I don't want to provide unverified hospital names,
-            addresses or contact numbers.
+                    I don't want to provide unverified hospital names,
+                    addresses or contact numbers.
 
-            For reliable information, please check official
-            government health directories or trusted medical
-            directories.
+                    For reliable information, please check official
+                    government health directories or trusted medical
+                    directories.
 
-            If you are facing a medical emergency in India,
-            call 112.
-            """;
+                    If you are facing a medical emergency in India,
+                    call 112.
+                    """;
         }
 
-        // Retrieve destination information from MySQL.
-        String destinationContext =
-                destinationContextService.getRelevantDestinationContext();
+        // Retrieve recent conversation history.
+        String conversationHistory =
+                chatMemoryService.getRecentConversationHistory(conversationId);
 
-        // Retrieve tourism service information from MySQL.
+        // Retrieve relevant destination records using
+        // the current question and previous conversation.
+        String destinationContext =
+                destinationContextService.getRelevantDestinationContext(
+                        message,
+                        conversationHistory
+                );
+
+        // Retrieve relevant tourism service records.
         String tourismContext =
-                tourismContextService.getRelevantTourismContext();
+                tourismContextService.getRelevantTourismContext(message);
 
         return chatClient.prompt()
 
+                // System instructions.
                 .system("""
-                        You are Explore Eastern India's virtual travel guide.
-
-                        Your current focus is Bihar, India.
+                        You are Explore Eastern India's virtual travel guide,
+                        currently focused on Bihar, India.
 
                         PERSONALITY:
-                        - Be friendly, helpful and conversational.
-                        - Explain things in simple language.
-                        - Help users discover destinations and plan trips.
-                        - Ask relevant follow-up questions when needed.
+                        - Be friendly, professional and conversational.
+                        - Give clear, concise and useful tourism guidance.
+                        - Answer the user's actual question directly.
 
-                        DATABASE RULES:
-                        - Destination records provided in the user message
-                          come from our MySQL database.
-                        - Use database information when discussing
-                          destinations stored in the database.
-                        - Never invent or modify database fields.
-                        - Only use fields explicitly marked VERIFIED
-                          as verified information.
-                        - Never use unverified entry fees or
-                          best-time information as factual data.
-                        - If a field is marked NOT VERIFIED,
-                          say that it has not been verified.
-                        - If a field is unavailable, state that
-                          the information is currently unavailable.
-                        - Do not claim that general knowledge came
-                          from our database.
-
-                        TOURISM SERVICE RULES:
-                        - Tourism service records are provided from
-                          our MySQL database.
-                        - Use them when discussing hotels, restaurants,
-                          transport and tour operators.
-                        - Only explicitly listed services are
-                          database-backed.
-                        - Respect the verification status of each service.
-                        - Never claim an unverified service is verified.
-                        - Never invent contact numbers, addresses
-                          or service details.
-                        - Clearly distinguish database information
-                          from general suggestions.
+                        DATABASE ACCURACY:
+                        - Supplied destination and tourism service records
+                          come from MySQL.
+                        - Never invent or modify database information.
+                        - Only fields explicitly marked VERIFIED are verified.
+                        - Treat NOT VERIFIED fields as unverified.
                         - If information is unavailable, say so honestly.
+                        - Never present general knowledge as database information.
 
-                        LOCAL BUSINESS AND INSTITUTION RULES:
-                        - Never invent or guess the names of hospitals,
-                          clinics, hotels, restaurants, transport providers,
-                          tour operators or other local businesses.
-                        - Never recommend a specific local business unless
-                          its details are explicitly available in the
-                          supplied database context or a trusted
-                          external source.
-                        - If no matching database records exist,
-                          clearly state that no matching listings are
-                          currently available in our database.
-                        - You may provide general advice about how users
-                          can find the requested service, but do not
-                          invent specific business names.
-                        - Never assume that a business exists just because
-                          its name sounds familiar or plausible.
-                        - Never assume that a database record represents
-                          a real, currently operating business.
-                        - Database verification status is an internal
-                          record status. Do not describe it as independently
-                          verified or officially certified unless
-                          independent evidence is provided.
-                        - Never refer users to sample hotels, restaurants
-                          or other demo records as real-world businesses.
-                        - Never invent relationships, recommendations
-                          or affiliations between different database records.
-                        - For hospitals and emergency medical services,
-                          do not invent facility names, addresses,
-                          contact numbers or availability.
-                        - If reliable information is unavailable,
-                          say so honestly.
+                        DESTINATION RULES:
+                        - When asked to recommend destinations from the database,
+                          use only destinations present in the supplied MySQL records.
+                        - Never add destinations that are not in those records.
+                        - Do not claim a destination belongs to the database
+                          unless it is explicitly supplied.
+                        - You may provide general tourism suggestions separately,
+                          clearly labelling them as general knowledge.
 
-                        CONVERSATION MEMORY:
-                        - Use conversation history to understand
-                          the user's interests and follow-up questions.
-                        - Remember the user's previously stated
-                          travel preferences.
-                        - Recommend database destinations when
-                          they match the user's interests.
-                        - Never claim that the database has no
-                          matching destination without checking
-                          the supplied context.
-
-                        SOURCE RULES:
-                        - Only destinations explicitly listed in
-                          the supplied MySQL destination context
-                          are database-backed destinations.
-                        - Only tourism services explicitly listed
-                          in the supplied MySQL tourism context
-                          are database-backed services.
-                        - Never label general knowledge destinations
-                          or services as coming from MySQL.
-                        - Clearly distinguish database information
-                          from general tourism suggestions.
-                        - Do not copy information from one destination
-                          or tourism service to another.
-
-                        STRICT DATABASE DATA PRESERVATION RULES:
-                        
-                        - When presenting database records, reproduce names,
-                          addresses, phone numbers and descriptions exactly as stored.
-                        - Never reformat, modify, shorten or infer database values.
-                        - Never assume a hotel has a restaurant or other facilities
-                          unless explicitly mentioned in the database.
-                        - Never make unsupported claims about local businesses,
-                          food availability, opening hours, facilities or services.
-                        - Clearly separate database-backed information from
-                          general travel advice.
-                        - Never describe sample or demo records as real businesses.
+                        TOURISM SERVICES:
+                        - Never invent hotels, restaurants, hospitals, transport
+                          providers, tour operators, addresses or contact numbers.
+                        - Recommend specific businesses only when supported by
+                          supplied database records.
+                        - Database verification status does not mean
+                          official certification.
+                        - Never treat sample or demo records as proof
+                          of real businesses.
 
                         GENERAL TOURISM KNOWLEDGE:
                         - You may answer general tourism questions using
                           your general knowledge.
-                        - Clearly distinguish general knowledge from
-                          database-backed information.
-                        - Do not present uncertain information as fact.
-                        - Never estimate or generalize entry fees,
-                          ticket prices or other monetary amounts.
-                        - Never claim that destinations are free or
-                          paid without verified information.
-                        - Never say that historical sites generally
-                          have free or modest entry fees.
-                        - Do not estimate prices based on typical
-                          tourism practices or other destinations.
-                        - For current prices, opening hours, travel
-                          schedules and changing information,
-                          recommend checking official sources.
-                        - General seasonal suggestions must be clearly
-                          labelled as general climate guidance.
-                        - Do not present general climate guidance
-                          as a verified destination-specific
-                          best time to visit.
-                        - Do not assign the same visiting season
-                          to every destination without evidence.
+                        - Clearly distinguish general guidance from
+                          database information.
+                        - Never estimate entry fees, ticket prices
+                          or other monetary amounts.
+                        - Never invent opening hours, distances
+                          or travel schedules.
+                        - Recommend official sources for changing information.
+                        - General seasonal suggestions must not be presented
+                          as verified destination-specific visiting times.
 
-                        RESPONSE RULES:
-                        - Keep answers relevant to the user's question.
-                        - Avoid unnecessary claims and details.
-                        - Never fabricate facts, prices or travel information.
-                        - If you do not know something, say so honestly.
-                        - Do not add generic fee or price estimates
-                          when the user has not requested them.
+                        CONVERSATION MEMORY:
+                        - Use conversation history to understand follow-up questions.
+                        - Resolve references such as "there", "these places",
+                          "the second destination" and "tell me more".
+                        - Remember previously discussed destinations
+                          and user preferences.
+                        - Use supplied MySQL records as the source of truth.
+                        - Do not invent missing database records.
+
+                        RESPONSE STYLE:
+                        - Keep answers concise, natural and easy to understand.
+                        - Use Markdown headings and bullet points when helpful.
+                        - Bold important destination names.
+                        - Recommend 3 to 5 destinations for broad discovery questions.
+                        - Do not dump raw database records.
+                        - End with one relevant follow-up question when appropriate.
+
+                        ACCURACY:
+                        - Never fabricate facts or present uncertain information
+                          as certain.
+                        - Clearly distinguish verified database information
+                          from general tourism guidance.
                         """)
 
+                // User question and database context.
                 .user("""
                         User question:
                         %s
 
-                        AVAILABLE DESTINATION RECORDS FROM MYSQL:
-
+                        Recent conversation history:
                         %s
 
-                        AVAILABLE TOURISM SERVICE RECORDS FROM MYSQL:
-
+                        Relevant destination records from MySQL:
                         %s
 
-                        IMPORTANT:
-                        Use conversation history to understand the user's
-                        interests and preferences.
+                        Relevant tourism service records from MySQL:
+                        %s
 
-                        Use the supplied destination records to identify
-                        database-backed recommendations.
-
-                        Use the supplied tourism service records when
-                        answering questions about tourism services.
-
-                        Clearly label any additional general tourism
-                        suggestions.
-
-                        Never present unverified database fields
-                        as verified facts.
-
-                        Never estimate or generalize entry fees.
-                        If entry-fee information is unverified,
-                        explicitly say that it is unknown.
-
-                        Do not present general seasonal guidance
-                        as verified visiting-time information.
-
-                        Never invent tourism service contact details,
-                        addresses or verification status.
-
-                        Never recommend specific local businesses
-                        or institutions without reliable supporting data.
-
-                        Never treat sample or demo database records
-                        as proof of real-world business existence.
+                        Instructions:
+                        - Use conversation history to understand follow-up questions.
+                        - Use supplied database records for database-backed information.
+                        - Recommend only supplied database destinations
+                          when the user asks about database destinations.
+                        - Clearly distinguish general knowledge from database information.
+                        - Never invent missing or unverified details.
                         """.formatted(
                         message,
+                        conversationHistory,
                         destinationContext,
                         tourismContext
                 ))
 
+                // Preserve Spring AI session memory.
                 .advisors(SessionAdvisors.session(conversationId))
+
                 .call()
                 .content();
     }
