@@ -1,3 +1,4 @@
+
 # Backend - Java / Maven
 backend/target/
 backend/.idea/
@@ -38,3 +39,11 @@ logs/
 
 # Uploaded files - runtime data
 backend/uploads/
+uploads/
+
+# Java build output
+*.class
+
+# Temporary files
+*.tmp
+*.bak
