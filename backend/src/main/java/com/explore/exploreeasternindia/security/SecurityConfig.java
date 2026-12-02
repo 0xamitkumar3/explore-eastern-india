@@ -55,14 +55,17 @@ public class SecurityConfig {
         return new ProviderManager(authenticationProvider);
     }
 
-    // CORS Configuration
+    // CORS Configuration for Local and Production Frontends
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
 
         CorsConfiguration configuration = new CorsConfiguration();
 
         configuration.setAllowedOrigins(
-                List.of("http://localhost:5173")
+                List.of(
+                        "http://localhost:5173",
+                        "https://explore-eastern-india.vercel.app"
+                )
         );
 
         configuration.setAllowedMethods(
@@ -194,10 +197,14 @@ public class SecurityConfig {
                         )
                 )
 
-                .addFilterBefore(
-                        jwtAuthenticationFilter,
-                        UsernamePasswordAuthenticationFilter.class
-                );
+                .authenticationProvider(authenticationProvider(
+                        null, null
+                ));
+
+        http.addFilterBefore(
+                jwtAuthenticationFilter,
+                UsernamePasswordAuthenticationFilter.class
+        );
 
         return http.build();
     }
